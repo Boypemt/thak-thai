@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Admin — Thak Thai{% endblock %}
+
+{% block body %}
+<div class="page-wide">
+    <header class="brand">
+        <h1>Thak Thai · Weaver Portal</h1>
+        <p class="tagline">ระบบจัดการช่างทอและผ้าทอ / Weaver & Fabric Management</p>
+    </header>
+
+    <div class="stats-grid" style="margin-bottom:18px;">
+        <div class="stat"><div class="stat-num">{{ stats.weavers }}</div><div class="stat-label">Weavers</div></div>
+        <div class="stat"><div class="stat-num">{{ stats.fabrics }}</div><div class="stat-label">Fabrics</div></div>
+        <div class="stat"><div class="stat-num">{{ stats.scans }}</div><div class="stat-label">Total scans</div></div>
+        <div class="stat"><div class="stat-num">{{ stats.verified_handwoven_scans }}</div><div class="stat-label">Verified handwoven</div></div>
+    </div>
+
+    <div style="display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+
+        <!-- Add weaver -->
+        <div class="card">
+            <h3>➕ เพิ่มช่างทอใหม่ / Add new weaver</h3>
+            <form id="weaverForm" class="form-grid">
+                <div class="form-row">
+                    <label>ชื่อ-สกุล / Name *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-row">
+                    <label>หมู่บ้าน / Village</label>
+                    <input type="text" name="village">
+                </div>
+                <div class="form-row">
+                    <label>จังหวัด / Province</label>
+                    <input type="text" name="province" value="เชียงใหม่">
+                </div>
+                <div class="form-row">
+                    <label>ประวัติย่อ / Bio</label>
+                    <textarea name="bio" placeholder="เช่น สืบทอดการทอผ้าจากคุณยาย 3 รุ่น..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">บันทึก / Save weaver</button>
+            </form>
+        </div>
+
+        <!-- Register fabric -->
+        <div class="card">
+            <h3>🧵 ลงทะเบียนผ้าทอ / Register a fabric</h3>
+            <form id="fabricForm" class="form-grid" enctype="multipart/form-data">
+                <div class="form-row">
+                    <label>ช่างทอ / Weaver *</label>
+                    <select name="weaver_id" required>
+                        <option value="">— เลือกช่างทอ —</option>
+                        {% for w in weavers %}
+                        <option value="{{ w.weaver_id }}">{{ w.name }}{% if w.village %} ({{ w.village }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>ลายผ้า (TH) / Pattern (TH) *</label>
+                    <input type="text" name="pattern_name" required placeholder="เช่น ลายขอเจ้าฟ้าสิริวัณณวรี">
+                </div>
+                <div class="form-row">
+                    <label>ลายผ้า (EN) / Pattern (EN)</label>
+                    <input type="text" name="pattern_name_en">
+                </div>
+                <div class="form-row">
+                    <label>เทคนิค / Technique</label>
+                    <input type="text" name="technique" placeholder="เช่น มัดหมี่ / ยกดอก">
+                </div>
+                <div class="form-row">
+                    <label>วัสดุ / Material</label>
+                    <input type="text" name="material" placeholder="เช่น ไหม 100%, ฝ้าย">
+                </div>
+                <div class="form-row">
+                    <label>ขนาด / Dimensions</label>
+                    <input type="text" name="dimensions" placeholder="เช่น 100 x 200 ซม.">
+                </div>
+                <div class="form-row">
+                    <label>วันที่ทอ / Woven date</label>
+                    <input type="date" name="woven_date">
+                </div>
+                <div class="form-row">
+                    <label>ราคา (บาท) / Price (THB)</label>
+                    <input type="number" name="price_thb" min="0">
+                </div>
+                <div class="form-row">
+                    <label>เรื่องราว / Story</label>
+                    <textarea name="story" placeholder="เล่าเกี่ยวกับลายผ้านี้..."></textarea>
+                </div>
+                <div class="form-row">
+                    <label>รูปผ้า / Fabric photo</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">ลงทะเบียน + สร้าง QR / Register + Generate QR</button>
+            </form>
+            <div id="fabricResult" style="margin-top:14px;"></div>
+        </div>
+    </div>
+
+    <!-- Recent fabrics -->
+    <div class="card" style="margin-top:18px;">
+        <h3>ผ้าที่ลงทะเบียนล่าสุด / Recent fabrics</h3>
+        {% if fabrics %}
+        <table class="thak-table">
+            <thead>
+                <tr>
+                    <th>Fabric ID</th>
+                    <th>Pattern</th>
+                    <th>Weaver</th>
+                    <th>AI conf.</th>
+                    <th>Certificate</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in fabrics %}
+                <tr>
+                    <td><code>{{ f.fabric_id }}</code></td>
+                    <td>{{ f.pattern_name }}</td>
+                    <td>{{ f.weaver_name }}</td>
+                    <td>{% if f.ai_confidence %}{{ "%.0f"|format(f.ai_confidence * 100) }}%{% else %}—{% endif %}</td>
+                    <td><a href="/cert/{{ f.fabric_id }}" target="_blank">View →</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">ยังไม่มีผ้าที่ลงทะเบียน — กรอกฟอร์มด้านบนเพื่อเริ่มต้น<br>
+            No fabrics registered yet. Use the form above to start.</p>
+        {% endif %}
+    </div>
+
+    <p style="margin-top:18px;"><a href="/" class="btn btn-secondary">← กลับหน้าหลัก / Home</a></p>
+</div>
+
+<script>
+document.getElementById("weaverForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const data = new FormData(form);
+    const res = await fetch("/api/weaver", { method: "POST", body: data });
+    const json = await res.json();
+    if (json.weaver_id) {
+        alert("เพิ่มช่างทอแล้ว ✓\nID: " + json.weaver_id);
+        location.reload();
+    } else {
+        alert("Error: " + (json.error || "unknown"));
+    }
+});
+
+document.getElementById("fabricForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const out = document.getElementById("fabricResult");
+    out.innerHTML = '<div class="spinner"></div>';
+    const data = new FormData(e.target);
+    const res = await fetch("/api/register", { method: "POST", body: data });
+    const json = await res.json();
+    if (json.fabric_id) {
+        out.innerHTML = `
+            <div class="verdict verdict-green">
+                <div class="verdict-title">ลงทะเบียนสำเร็จ! ✅</div>
+                <p>Fabric ID: <code>${json.fabric_id}</code></p>
+                <p>AI confidence: ${(json.ai_confidence * 100).toFixed(1)}%</p>
+                <img src="${json.qr_url}" alt="QR" style="width:200px; height:200px; margin:12px auto; display:block; background:#fff; padding:8px; border-radius:8px;">
+                <a href="${json.certificate_url}" target="_blank" class="btn btn-primary">View certificate →</a>
+            </div>
+        `;
+    } else {
+        out.innerHTML = `<p style="color:var(--red-warn);">Error: ${json.error || "unknown"}</p>`;
+    }
+});
+</script>
+{% endblock %}

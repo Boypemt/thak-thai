@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}ใบรับรอง — {{ fabric.pattern_name }} / Thak Thai{% endblock %}
+
+{% block body %}
+<div class="app">
+    <header class="brand">
+        <h1 style="font-size:22px;">ถักไทย · Digital Product Passport</h1>
+    </header>
+
+    <div class="cert-paper">
+        <h1>ใบรับรองผ้าทอมือไทย</h1>
+        <div class="cert-sub">CERTIFIED HANDWOVEN THAI FABRIC</div>
+
+        {% if fabric.image_path %}
+        <img class="cert-img" src="{{ fabric.image_path }}" alt="{{ fabric.pattern_name }}">
+        {% endif %}
+
+        <dl>
+            <dt>รหัสผ้า / Fabric ID</dt>
+            <dd><code>{{ fabric.fabric_id }}</code></dd>
+
+            <dt>ลายผ้า / Pattern</dt>
+            <dd>
+                {{ fabric.pattern_name }}
+                {% if fabric.pattern_name_en %}<br><small>{{ fabric.pattern_name_en }}</small>{% endif %}
+            </dd>
+
+            <dt>ช่างทอ / Weaver</dt>
+            <dd>
+                {{ fabric.weaver_name }}
+                {% if fabric.village or fabric.province %}
+                <br><small>{{ fabric.village }}{% if fabric.village and fabric.province %}, {% endif %}{{ fabric.province }}</small>
+                {% endif %}
+            </dd>
+
+            {% if fabric.technique %}
+            <dt>เทคนิค / Technique</dt>
+            <dd>{{ fabric.technique }}</dd>
+            {% endif %}
+
+            {% if fabric.material %}
+            <dt>วัสดุ / Material</dt>
+            <dd>{{ fabric.material }}</dd>
+            {% endif %}
+
+            {% if fabric.dimensions %}
+            <dt>ขนาด / Dimensions</dt>
+            <dd>{{ fabric.dimensions }}</dd>
+            {% endif %}
+
+            {% if fabric.woven_date %}
+            <dt>วันที่ทอ / Date</dt>
+            <dd>{{ fabric.woven_date }}</dd>
+            {% endif %}
+
+            <dt>AI Verification</dt>
+            <dd>
+                {% if fabric.is_handwoven %}
+                ✅ ทอมือ Handwoven
+                {% if fabric.ai_confidence %}<small>({{ "%.1f"|format(fabric.ai_confidence * 100) }}% confidence)</small>{% endif %}
+                {% else %}
+                ❌ ทอเครื่อง Machine-made
+                {% endif %}
+            </dd>
+        </dl>
+
+        {% if fabric.story %}
+        <div style="margin: 14px 0; padding:12px; background: rgba(212,168,74,0.10); border-radius: 8px;">
+            <strong>เรื่องราว / Story</strong>
+            <p style="margin-top:6px;">{{ fabric.story }}</p>
+        </div>
+        {% endif %}
+
+        {% if fabric.weaver_bio %}
+        <div style="margin: 14px 0; font-size:14px;">
+            <strong>เกี่ยวกับช่างทอ / About the weaver</strong>
+            <p style="margin-top:6px;">{{ fabric.weaver_bio }}</p>
+        </div>
+        {% endif %}
+
+        {% if qr_path %}
+        <img src="{{ url_for('static', filename=qr_path) }}" class="cert-qr" alt="QR code">
+        <p style="text-align:center; font-size:12px; color:var(--navy-light);">
+            สแกนเพื่อตรวจสอบ / Scan to verify<br>
+            <small>{{ public_url }}</small>
+        </p>
+        {% endif %}
+
+        <div class="cert-seal {% if not integrity_ok %}tampered{% endif %}">
+            {% if integrity_ok %}
+            🔒 ตรวจสอบความถูกต้องของใบรับรองแล้ว · Certificate integrity verified
+            <br><small>HMAC-SHA256 signature valid</small>
+            {% else %}
+            ⚠️ ใบรับรองนี้ถูกแก้ไข · Certificate has been tampered
+            <br><small>Integrity check failed — do not trust</small>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-top:16px;">
+        <a href="/" class="btn btn-secondary btn-block">← กลับไปสแกนใหม่ / Back to scanner</a>
+    </div>
+</div>
+{% endblock %}

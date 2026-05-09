@@ -1,0 +1,27 @@
+# Thak Thai - Python dependencies
+# Install with: pip install -r requirements.txt
+
+# Web framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# AI / Machine Learning
+tensorflow
+numpy
+Pillow
+scikit-learn
+
+# QR Codes
+qrcode[pil]==7.4.2
+
+# Cryptography (for tamper-proof certificates)
+cryptography==41.0.7
+
+# Image processing
+opencv-python
+
+# Database (SQLite is built-in to Python, no install needed)
+
+# Utility
+python-dotenv==1.0.0
+requests==2.31.0

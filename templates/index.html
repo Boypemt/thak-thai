@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}ถักไทย — สแกนตรวจสอบผ้าไทย{% endblock %}
+
+{% block body %}
+<div class="app">
+    <header class="brand">
+        <h1>ถักไทย<br><small style="font-size:14px;color:var(--cream-soft);font-weight:normal;">Thak Thai</small></h1>
+        <p class="tagline">พิสูจน์คุณค่า รักษาภูมิปัญญา ยกระดับผ้าไทยสู่สากล</p>
+    </header>
+
+    <div class="card card-gold">
+        <h2>📷 ส่องผ้าด้วยกล้อง</h2>
+        <p class="muted">เปิดกล้องส่องไปที่ผ้า ระบบจะใช้ AI ตรวจสอบว่าเป็นผ้าทอมือแท้หรือไม่ พร้อมแสดงใบรับรองดิจิทัล</p>
+
+        <div class="scanner" style="margin: 14px 0;">
+            <video id="scannerVideo" autoplay playsinline muted></video>
+            <img id="scannerPreview" style="display:none;" alt="captured">
+            <div class="scanner-corner tl"></div>
+            <div class="scanner-corner tr"></div>
+            <div class="scanner-corner bl"></div>
+            <div class="scanner-corner br"></div>
+        </div>
+        <canvas id="scannerCanvas" style="display:none;"></canvas>
+
+        <div style="display:grid; gap:10px;">
+            <button id="captureBtn" class="btn btn-primary btn-block" disabled>
+                📸 ถ่ายรูปและตรวจสอบ / Scan now
+            </button>
+            <button id="uploadBtn" class="btn btn-secondary btn-block">
+                🖼️ อัปโหลดรูป / Upload photo
+            </button>
+            <input type="file" id="fileInput" class="hidden-file" accept="image/*" capture="environment">
+            <button id="retryBtn" class="btn btn-secondary btn-block" style="display:none;">
+                🔄 ลองใหม่ / Retry
+            </button>
+        </div>
+
+        <p id="status" class="muted" style="margin-top:10px; text-align:center;"></p>
+    </div>
+
+    <div id="result"></div>
+
+    {% if stats %}
+    <div class="card">
+        <h3>สถิติ Thak Thai</h3>
+        <div class="stats-grid">
+            <div class="stat">
+                <div class="stat-num">{{ stats.weavers }}</div>
+                <div class="stat-label">ช่างทอ Weavers</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">{{ stats.fabrics }}</div>
+                <div class="stat-label">ผ้าจดทะเบียน Registered</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">{{ stats.scans }}</div>
+                <div class="stat-label">การสแกน Scans</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">{{ stats.verified_handwoven_scans }}</div>
+                <div class="stat-label">ยืนยันแท้ Verified</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h3>สำหรับช่างทอและร้านค้า</h3>
+        <p class="muted">ลงทะเบียนผ้าทอของคุณเพื่อรับ Digital Product Passport และ QR Code</p>
+        <a href="/admin" class="btn btn-secondary btn-block" style="margin-top:10px;">
+            🧵 เข้าระบบช่างทอ / Weaver Portal
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}

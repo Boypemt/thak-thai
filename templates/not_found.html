@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}404 - Thak Thai{% endblock %}
+{% block body %}
+<div class="app">
+    <header class="brand">
+        <h1>404</h1>
+    </header>
+    <div class="card">
+        <h3>ไม่พบใบรับรอง / Certificate not found</h3>
+        {% if fabric_id %}
+        <p>ไม่พบผ้าทอที่มีรหัส <code>{{ fabric_id }}</code></p>
+        <p class="muted">No fabric found with ID <code>{{ fabric_id }}</code>. The QR code may be invalid or the fabric may not be registered.</p>
+        {% else %}
+        <p>ไม่พบหน้าที่คุณค้นหา / Page not found.</p>
+        {% endif %}
+        <a href="/" class="btn btn-primary btn-block" style="margin-top:14px;">← Home</a>
+    </div>
+</div>
+{% endblock %}
